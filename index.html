@@ -1,0 +1,1114 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- PWA / ホーム画面追加対応メタタグ -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="フラッシュひらがな">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8fafc">
+    <title>フラッシュひらがな</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Maru Gothic & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Zen Maru Gothic', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overscroll-behavior: none;
+        }
+        .btn-press {
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes flashAppear {
+            0% { transform: scale(0.88); opacity: 0.3; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-flash-char {
+            animation: flashAppear 0.1s ease-out forwards;
+        }
+        /* カスタムスクロールバー非表示 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-dvh flex justify-center bg-slate-100">
+
+    <!-- スマホ縦長最適化コンテナ（最大幅480px） -->
+    <div id="app" class="w-full max-w-[480px] min-h-dvh bg-gradient-to-b from-slate-50 via-white to-sky-50/60 shadow-xl flex flex-col justify-between relative overflow-hidden">
+
+        <!-- 共通ヘッダー -->
+        <header class="px-4 pt-3 pb-2 flex items-center justify-between shrink-0 z-20">
+            <button id="btn-home-nav" type="button" onclick="confirmReturnHome()" class="flex items-center gap-1.5 text-slate-600 hover:text-sky-600 font-bold text-sm py-1.5 px-2.5 rounded-xl bg-white/80 border border-slate-200/80 shadow-2xs btn-press invisible">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>もどる</span>
+            </button>
+
+            <div id="header-streak-badge" class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 px-3 py-1 rounded-full text-xs font-extrabold text-amber-700 shadow-2xs">
+                <span>🔥</span>
+                <span>れんぞく: <span id="header-streak-num">0</span></span>
+            </div>
+
+            <!-- ミュート切り替えボタン -->
+            <button id="btn-mute" type="button" onclick="toggleMute()" aria-label="音声切り替え" class="w-9 h-9 rounded-full bg-white border border-slate-200 shadow-2xs flex items-center justify-center text-slate-700 hover:bg-slate-50 btn-press">
+                <!-- ONアイコン -->
+                <svg id="icon-sound-on" class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                </svg>
+                <!-- OFFアイコン -->
+                <svg id="icon-sound-off" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- =====================================================================
+             1. ホーム（設定）画面
+        ====================================================================== -->
+        <main id="screen-home" class="flex-1 flex flex-col justify-between px-5 pb-6 pt-1 overflow-y-auto no-scrollbar">
+            <!-- タイトルロゴエリア -->
+            <div class="text-center mt-1 mb-4">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100/80 text-sky-700 text-xs font-extrabold mb-2">
+                    <span>⚡</span> 瞬間ひらがな脳トレ
+                </div>
+                <h1 class="text-3xl font-black tracking-tight text-slate-900">
+                    フラッシュ<span class="text-sky-600">ひらがな</span>
+                </h1>
+                <p class="text-xs font-bold text-slate-500 mt-1">一瞬だけ光る文字を読み取って単語を当てよう！</p>
+            </div>
+
+            <!-- 設定カード -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+                <!-- ① 難易度（文字数） -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-slate-700">難易度（文字数）</span>
+                        <span id="desc-difficulty" class="text-[11px] font-bold text-sky-600">3〜4文字の単語</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-group="difficulty" data-val="easy" class="opt-btn py-2.5 px-1 rounded-2xl border-2 font-extrabold text-xs text-center btn-press leading-snug">
+                            かんたん<br><span class="text-[10px] font-bold opacity-80">3〜4文字</span>
+                        </button>
+                        <button type="button" data-group="difficulty" data-val="normal" class="opt-btn py-2.5 px-1 rounded-2xl border-2 font-extrabold text-xs text-center btn-press leading-snug">
+                            ふつう<br><span class="text-[10px] font-bold opacity-80">5〜6文字</span>
+                        </button>
+                        <button type="button" data-group="difficulty" data-val="hard" class="opt-btn py-2.5 px-1 rounded-2xl border-2 font-extrabold text-xs text-center btn-press leading-snug">
+                            むずかしい<br><span class="text-[10px] font-bold opacity-80">7〜8文字</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ② 表示スピード -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-slate-700">表示スピード</span>
+                        <span id="desc-speed" class="text-[11px] font-bold text-sky-600">1文字 0.5秒</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-group="speed" data-val="800" class="opt-btn py-2 px-1 rounded-xl border-2 font-extrabold text-xs text-center btn-press">
+                            ゆっくり
+                        </button>
+                        <button type="button" data-group="speed" data-val="500" class="opt-btn py-2 px-1 rounded-xl border-2 font-extrabold text-xs text-center btn-press">
+                            ふつう
+                        </button>
+                        <button type="button" data-group="speed" data-val="300" class="opt-btn py-2 px-1 rounded-xl border-2 font-extrabold text-xs text-center btn-press">
+                            はやい
+                        </button>
+                        <button type="button" data-group="speed" data-val="180" class="opt-btn py-2 px-1 rounded-xl border-2 font-extrabold text-xs text-center btn-press">
+                            超はやい
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ③ 出題のならび -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-slate-700">出題のならび</span>
+                        <span id="desc-order" class="text-[11px] font-bold text-sky-600">単語の最初の文字から順番に</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-group="order" data-val="normal" class="opt-btn py-2.5 px-2 rounded-2xl border-2 font-extrabold text-xs flex items-center justify-center gap-1.5 btn-press">
+                            <span>➡️</span> じゅんばん通り
+                        </button>
+                        <button type="button" data-group="order" data-val="scramble" class="opt-btn py-2.5 px-2 rounded-2xl border-2 font-extrabold text-xs flex items-center justify-center gap-1.5 btn-press">
+                            <span>🔀</span> バラバラにする
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ④ 回答方式 -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-slate-700">回答方式</span>
+                        <span id="desc-mode" class="text-[11px] font-bold text-sky-600">専用パッドでひらがな入力</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-group="mode" data-val="keyboard" class="opt-btn py-2.5 px-2 rounded-2xl border-2 font-extrabold text-xs flex items-center justify-center gap-1.5 btn-press">
+                            <span>⌨️</span> 50音キーボード
+                        </button>
+                        <button type="button" data-group="mode" data-val="choice" class="opt-btn py-2.5 px-2 rounded-2xl border-2 font-extrabold text-xs flex items-center justify-center gap-1.5 btn-press">
+                            <span>🎯</span> 4択クイズ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 成績サマリー＆スタートボタン -->
+            <div class="mt-4 space-y-3">
+                <div class="flex items-center justify-around bg-white/80 rounded-2xl py-2.5 px-4 border border-slate-200/70 text-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">せいかい数</div>
+                        <div class="text-base font-black text-slate-800"><span id="home-total-correct">0</span> 問</div>
+                    </div>
+                    <div class="w-px h-6 bg-slate-200"></div>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">さいこう連続</div>
+                        <div class="text-base font-black text-amber-600"><span id="home-best-streak">0</span> 連続</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="startGame()" class="w-full py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-lg tracking-wider shadow-lg shadow-sky-200 btn-press flex items-center justify-center gap-2">
+                    <span>スタート！</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </main>
+
+        <!-- =====================================================================
+             2. フラッシュ表示（プレイ）画面
+        ====================================================================== -->
+        <section id="screen-play" class="hidden flex-1 flex flex-col items-center justify-between px-5 py-6">
+            <!-- 上部インジケーター -->
+            <div class="w-full flex flex-col items-center gap-2.5">
+                <div class="flex items-center justify-center gap-2">
+                    <span id="play-status-pill" class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs">
+                        じゅんびしてね
+                    </span>
+                    <span id="play-scramble-pill" class="hidden px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs">
+                        🔀 バラバラ出題中
+                    </span>
+                </div>
+
+                <!-- 進行度ドット -->
+                <div id="play-dots" class="flex items-center justify-center gap-2 h-4 mt-1"></div>
+            </div>
+
+            <!-- 中央フラッシュカード -->
+            <div class="w-full flex-1 flex items-center justify-center my-4">
+                <div id="flash-box" class="w-64 h-64 sm:w-72 sm:h-72 rounded-[2.25rem] bg-white border-2 border-slate-200/90 shadow-lg flex items-center justify-center relative transition-colors duration-100">
+                    <!-- ガイド十字線（うっすら表示） -->
+                    <div class="absolute inset-x-8 top-1/2 h-px bg-slate-100 pointer-events-none"></div>
+                    <div class="absolute inset-y-8 left-1/2 w-px bg-slate-100 pointer-events-none"></div>
+
+                    <!-- フラッシュ文字本体 -->
+                    <span id="flash-char" class="text-[132px] sm:text-[148px] font-black text-slate-900 leading-none z-10 select-none"></span>
+                </div>
+            </div>
+
+            <!-- 下部ヒント -->
+            <div class="h-8 flex items-center justify-center">
+                <p id="play-hint" class="text-xs font-bold text-slate-400">まばたきしないで見てね！</p>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             3. 回答入力画面
+        ====================================================================== -->
+        <section id="screen-answer" class="hidden flex-1 flex flex-col justify-between px-3 pb-3 pt-1 overflow-hidden">
+            <!-- 上部：質問と入力スロット -->
+            <div class="px-2 shrink-0">
+                <div class="flex items-center justify-between mb-1">
+                    <span id="answer-scramble-tag" class="hidden text-[11px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        🔀 バラバラ出題中
+                    </span>
+                    <span id="answer-length-tag" class="text-[11px] font-bold text-slate-400 ml-auto">
+                        全 3 文字
+                    </span>
+                </div>
+
+                <h2 id="answer-title" class="text-center text-base sm:text-lg font-black text-slate-900 mb-2.5">
+                    なんの単語だった？
+                </h2>
+
+                <!-- 文字入力スロット -->
+                <div id="answer-slots" class="flex items-center justify-center gap-1.5 mb-2 flex-wrap"></div>
+            </div>
+
+            <!-- A. カスタム50音キーボードエリア -->
+            <div id="area-keyboard" class="flex-1 flex flex-col justify-end gap-1.5 pt-1">
+                <!-- 機能キー行（濁点・半濁点・小文字・のばし棒・1文字削除・全消し） -->
+                <div class="grid grid-cols-6 gap-1 px-0.5">
+                    <button type="button" onclick="transformLastChar('dakuten')" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-black text-sm btn-press">
+                        ゛
+                    </button>
+                    <button type="button" onclick="transformLastChar('handakuten')" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-black text-sm btn-press">
+                        ゜
+                    </button>
+                    <button type="button" onclick="transformLastChar('small')" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-black text-xs btn-press">
+                        小文字
+                    </button>
+                    <button type="button" onclick="inputChar('ー')" class="py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-black text-sm btn-press">
+                        ー
+                    </button>
+                    <button type="button" onclick="deleteLastChar()" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold text-xs btn-press">
+                        1字消す
+                    </button>
+                    <button type="button" onclick="clearAllChars()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 font-extrabold text-xs btn-press">
+                        全消し
+                    </button>
+                </div>
+
+                <!-- 50音グリッド（右から「あ行」〜左へ「わ行」の自然な日本語配列） -->
+                <div id="kana-grid" class="grid grid-cols-10 gap-1 bg-slate-200/70 p-1.5 rounded-2xl"></div>
+
+                <!-- 決定ボタン -->
+                <button id="btn-submit" type="button" onclick="submitKeyboardAnswer()" disabled class="w-full py-3.5 rounded-2xl bg-sky-600 disabled:bg-slate-300 text-white font-black text-base tracking-wider shadow-md disabled:shadow-none btn-press mt-0.5">
+                    こたえあわせ
+                </button>
+            </div>
+
+            <!-- B. 4択クイズエリア -->
+            <div id="area-choices" class="hidden flex-1 flex flex-col justify-center gap-2.5 px-2 py-2"></div>
+        </section>
+
+        <!-- =====================================================================
+             4. 結果・答え合わせ画面
+        ====================================================================== -->
+        <section id="screen-result" class="hidden flex-1 flex flex-col justify-between px-5 pb-6 pt-2 overflow-y-auto no-scrollbar">
+            <div class="flex flex-col items-center text-center mt-1">
+                <!-- 判定アイコン＆メッセージ -->
+                <div id="result-badge-icon" class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-2 shadow-sm animate-pop-in">
+                    🎉
+                </div>
+                <h2 id="result-heading" class="text-2xl font-black text-slate-900">
+                    せいかい！
+                </h2>
+                <p id="result-subtext" class="text-xs font-bold text-slate-500 mt-0.5">
+                    すごい！ばっちり読み取れたね！
+                </p>
+            </div>
+
+            <!-- 答え合わせカード -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 my-3 space-y-3.5">
+                <!-- バラバラ出題時の振り返り表示 -->
+                <div id="result-scramble-box" class="hidden bg-amber-50/90 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-center">
+                    <div class="text-[11px] font-extrabold text-amber-700 mb-0.5">🔀 バラバラ出題された順番</div>
+                    <div id="result-scramble-seq" class="text-sm sm:text-base font-black text-amber-950 tracking-wide">
+                        出題順: ん → ご → り
+                    </div>
+                </div>
+
+                <!-- 正解の単語 -->
+                <div class="text-center">
+                    <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">せいかいの単語</div>
+                    <div id="result-correct-cards" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+                </div>
+
+                <!-- 不正解時のユーザー回答表示 -->
+                <div id="result-wrong-box" class="hidden pt-3 border-t border-slate-100 text-center">
+                    <span class="text-xs font-bold text-slate-400">あなたの回答：</span>
+                    <span id="result-user-text" class="text-sm font-black text-rose-600"></span>
+                </div>
+
+                <!-- 現在のスコア・連続記録 -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-around text-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">ごうけい正解</div>
+                        <div class="text-base font-black text-slate-800"><span id="result-total-correct">0</span> 問</div>
+                    </div>
+                    <div class="w-px h-6 bg-slate-200"></div>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400">いまの連続正解</div>
+                        <div class="text-base font-black text-amber-600"><span id="result-streak">0</span> 連続</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- アクションボタン -->
+            <div class="space-y-2.5">
+                <button type="button" onclick="startGame()" class="w-full py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-base tracking-wider shadow-lg shadow-sky-200 btn-press">
+                    つぎの問題へ
+                </button>
+                <button type="button" onclick="goHome()" class="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-extrabold text-sm btn-press">
+                    タイトルへ戻る
+                </button>
+            </div>
+        </section>
+
+        <!-- プレイ中断確認モーダル（alert/confirm不使用） -->
+        <div id="modal-quit" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-5">
+            <div class="bg-white rounded-3xl p-5 w-full max-w-[320px] shadow-xl border border-slate-100 text-center animate-pop-in">
+                <h3 class="text-base font-black text-slate-900 mb-1">タイトルへ戻りますか？</h3>
+                <p class="text-xs font-bold text-slate-500 mb-4">プレイ中の問題は中断されます。</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeQuitModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs btn-press">
+                        つづける
+                    </button>
+                    <button type="button" onclick="executeReturnHome()" class="py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs btn-press">
+                        もどる
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 単語データベース（3〜8文字の親しみやすい日本語単語）
+ * ============================================================================
+ */
+const RAW_WORDS = {
+    3: [
+        "りんご", "ばなな", "みかん", "いちご", "めろん", "ぶどう", "すいか", "れもん",
+        "とまと", "きうい", "かれー", "うどん", "おすし", "さらだ", "ちーず", "けーき",
+        "ぷりん", "ちょこ", "あいす", "ぱすた", "おもち", "だんご", "きなこ", "さとう",
+        "うさぎ", "きりん", "ぱんだ", "ごりら", "きつね", "たぬき", "すずめ", "つばめ",
+        "あひる", "いるか", "くじら", "しゃち", "らっこ", "こあら", "ひつじ", "ねずみ",
+        "かえる", "めだか", "まぐろ", "とけい", "めがね", "ぼうし", "かばん", "さいふ",
+        "でんわ", "てれび", "かめら", "つくえ", "まくら", "ふとん", "たおる", "かがみ",
+        "はさみ", "のーと", "えほん", "てがみ", "くるま", "ばいく", "たいこ", "ぴあの"
+    ],
+    4: [
+        "おにぎり", "やきそば", "たこやき", "からあげ", "とんかつ", "どーなつ", "みそしる", "すきやき",
+        "やきにく", "ぎょうざ", "らーめん", "てんぷら", "あんみつ", "たいやき", "どらやき", "だいふく",
+        "かぼちゃ", "にんじん", "あんぱん", "やきとり", "なっとう", "もんじゃ", "らいおん", "ぺんぎん",
+        "しまうま", "にわとり", "ふくろう", "だちょう", "くじゃく", "あざらし", "まんぼう", "くわがた",
+        "みつばち", "かまきり", "こおろぎ", "すずむし", "ざりがに", "やどかり", "きんぎょ", "えんぴつ",
+        "けしごむ", "ふでばこ", "じょうぎ", "ぱそこん", "そうじき", "えあこん", "すとーぶ", "ひこうき",
+        "こうえん", "おんせん", "やきゅう", "さっかー", "しんぶん", "でんしゃ", "ほてる", "ぷーる"
+    ],
+    5: [
+        "はんばーぐ", "おむらいす", "すぱげてぃ", "えびふらい", "もんぶらん", "てぃらみす",
+        "ぱんけーき", "おやこどん", "ぎゅうどん", "めろんぱん", "しょくぱん", "たまごやき",
+        "しゅうまい", "きゃらめる", "ちーずけーき".slice(0, 5), "かんがるー", "ふらみんご", "あらいぐま",
+        "はりねずみ", "もるもっと", "はむすたー", "かぶとむし", "かたつむり", "だんごむし",
+        "あまがえる", "うしがえる", "ちょうちょ", "らんどせる", "すべりだい", "れいぞうこ",
+        "せんたくき", "すいはんき", "とーすたー", "どらいやー", "はみがきこ", "しんごうき",
+        "としょかん", "ゆうえんち", "きょうしつ", "ほけんしつ", "えのぐばこ", "しんかんせ"
+    ],
+    6: [
+        "ちょこれーと", "ぱいなっぷる", "まろんけーき", "しょうがやき", "かいせんどん", "てんぷらそば",
+        "きつねうどん", "たぬきうどん", "かれーうどん", "みそらーめん", "しおらーめん", "かれーらいす",
+        "あっぷるぱい", "いちごたると", "おこのみやき", "れっさーぱんだ", "おらんうーたん", "じんべえざめ",
+        "ほおじろざめ", "しゅもくざめ", "きゅうきゅうしゃ", "しょうぼうしゃ", "たくはいびん", "おうだんほどう",
+        "えれべーたー", "えすかれーた", "すいぞくかん", "どうぶつえん", "かんらんしゃ", "びじゅつかん",
+        "はくぶつかん", "たいいくかん", "ぷーるさいど", "ばーべきゅー", "うんどうかい", "たんじょうび",
+        "おしょうがつ", "なつやすみ", "ふゆやすみ", "はるやすみ"
+    ],
+    7: [
+        "あいすくりーむ", "しゅーくりーむ", "しょーとけーき", "ふらいどぽてと", "ちきんなんばん",
+        "まーぼーどうふ", "えびちりそーす", "はるさめさらだ", "ふるーつぱふぇ", "まっちゃあいす",
+        "ほうじちゃらて", "きゃらめるらて", "かふぇおれあいす".slice(0, 7), "じどうはんばいき", "こいんらんどりー",
+        "こんびにえんす", "めりーごーらんど", "ゆうびんぽすと", "ぱとろーるかー", "ごみしゅうしゅう",
+        "こうつうしんごう", "ちゅうしゃじょう", "えきまえひろば", "しんかんせんえき".slice(0, 7)
+    ],
+    8: [
+        "ぷりんあらもーど", "ぐれーぷふるーつ", "てりやきばーがー", "さしみもりあわせ",
+        "しゃぶしゃぶなべ", "おでんもりあわせ", "らーめんぎょうざ", "ちゃーはんせっと",
+        "しょっぴんぐもーる", "じぇっとこーすたー", "すーぱーまーけっと", "えれべーたーほーる",
+        "こうつうしんごうき", "しゅうがくりょこう", "くりすますつりー"
+    ]
+};
+
+// 指定文字数・ひらがな＆長音のみに厳密クレンジングして格納
+const WORDS = {};
+[3, 4, 5, 6, 7, 8].forEach(len => {
+    const valid = RAW_WORDS[len].filter(w => Array.from(w).length === len && /^[ぁ-んー]+$/.test(w));
+    WORDS[len] = Array.from(new Set(valid));
+});
+
+const DIFFICULTY_LENGTHS = {
+    easy: [3, 4],
+    normal: [5, 6],
+    hard: [7, 8]
+};
+
+/**
+ * ============================================================================
+ * 2. Web Audio API サウンドエンジン（外部音源不要）
+ * ============================================================================
+ */
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.muted = localStorage.getItem('fh_muted') === 'true';
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    }
+
+    playTap() {
+        this.playTone(620, 0.055, 'sine', 0.08);
+    }
+
+    playCountdown(isLast) {
+        this.playTone(isLast ? 880 : 520, isLast ? 0.16 : 0.1, 'triangle', 0.13);
+    }
+
+    playFlash() {
+        this.playTone(980, 0.065, 'sine', 0.11);
+    }
+
+    playCorrect() {
+        // ピンポーン♪
+        this.playTone(659.25, 0.16, 'triangle', 0.16, 0);
+        this.playTone(880.00, 0.34, 'triangle', 0.18, 0.13);
+    }
+
+    playWrong() {
+        // ブブー
+        this.playTone(175, 0.18, 'sawtooth', 0.11, 0);
+        this.playTone(145, 0.28, 'sawtooth', 0.11, 0.18);
+    }
+}
+
+const sound = new SoundEngine();
+
+function updateMuteUI() {
+    document.getElementById('icon-sound-on').classList.toggle('hidden', sound.muted);
+    document.getElementById('icon-sound-off').classList.toggle('hidden', !sound.muted);
+}
+
+function toggleMute() {
+    sound.muted = !sound.muted;
+    localStorage.setItem('fh_muted', String(sound.muted));
+    updateMuteUI();
+    if (!sound.muted) sound.playTap();
+}
+
+/**
+ * ============================================================================
+ * 3. アプリ状態管理
+ * ============================================================================
+ */
+const state = {
+    difficulty: 'easy',     // easy | normal | hard
+    speed: 500,             // 800 | 500 | 300 | 180
+    order: 'normal',        // normal | scramble
+    mode: 'keyboard',       // keyboard | choice
+
+    // 永続スコア
+    totalCorrect: parseInt(localStorage.getItem('fh_total_correct') || '0', 10),
+    currentStreak: parseInt(localStorage.getItem('fh_current_streak') || '0', 10),
+    bestStreak: parseInt(localStorage.getItem('fh_best_streak') || '0', 10),
+
+    // ラウンド状態
+    currentScreen: 'screen-home',
+    word: '',
+    length: 3,
+    displayedChars: [],
+    userInput: [],
+    lastWord: '',
+    timers: []
+};
+
+function clearTimers() {
+    state.timers.forEach(id => clearTimeout(id));
+    state.timers = [];
+}
+
+function updateStatsUI() {
+    document.getElementById('header-streak-num').textContent = state.currentStreak;
+    document.getElementById('home-total-correct').textContent = state.totalCorrect;
+    document.getElementById('home-best-streak').textContent = state.bestStreak;
+    document.getElementById('result-total-correct').textContent = state.totalCorrect;
+    document.getElementById('result-streak').textContent = state.currentStreak;
+}
+
+function showScreen(screenId) {
+    ['screen-home', 'screen-play', 'screen-answer', 'screen-result'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(screenId).classList.remove('hidden');
+    state.currentScreen = screenId;
+
+    // 戻るボタンの表示制御（ホーム以外の画面で表示）
+    const backBtn = document.getElementById('btn-home-nav');
+    if (screenId === 'screen-home') {
+        backBtn.classList.add('invisible');
+    } else {
+        backBtn.classList.remove('invisible');
+    }
+}
+
+function confirmReturnHome() {
+    sound.playTap();
+    if (state.currentScreen === 'screen-play' || state.currentScreen === 'screen-answer') {
+        document.getElementById('modal-quit').classList.remove('hidden');
+    } else {
+        goHome();
+    }
+}
+
+function closeQuitModal() {
+    sound.playTap();
+    document.getElementById('modal-quit').classList.add('hidden');
+}
+
+function executeReturnHome() {
+    sound.playTap();
+    document.getElementById('modal-quit').classList.add('hidden');
+    goHome();
+}
+
+function goHome() {
+    clearTimers();
+    updateStatsUI();
+    showScreen('screen-home');
+}
+
+/**
+ * ============================================================================
+ * 4. ホーム設定UI初期化
+ * ============================================================================
+ */
+function initSettings() {
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            sound.playTap();
+            const group = btn.dataset.group;
+            const val = btn.dataset.val;
+            if (group === 'difficulty') state.difficulty = val;
+            if (group === 'speed') state.speed = parseInt(val, 10);
+            if (group === 'order') state.order = val;
+            if (group === 'mode') state.mode = val;
+            renderSettingsUI();
+        });
+    });
+    renderSettingsUI();
+}
+
+function renderSettingsUI() {
+    const activeCls = ['bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm'];
+    const inactiveCls = ['bg-white', 'text-slate-700', 'border-slate-200', 'hover:border-sky-300'];
+
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+        const group = btn.dataset.group;
+        const val = btn.dataset.val;
+        const current = String(state[group]);
+        const isSelected = val === current;
+
+        btn.classList.remove(...activeCls, ...inactiveCls);
+        btn.classList.add(...(isSelected ? activeCls : inactiveCls));
+    });
+
+    const diffMap = {
+        easy: '3〜4文字の基本単語',
+        normal: '5〜6文字のステップアップ',
+        hard: '7〜8文字のチャレンジ'
+    };
+    const speedMap = {
+        800: '1文字 0.8秒（じっくり）',
+        500: '1文字 0.5秒（標準）',
+        300: '1文字 0.3秒（スピーディ）',
+        180: '1文字 0.18秒（動体視力）'
+    };
+    const orderMap = {
+        normal: '単語の最初の文字から順番に',
+        scramble: '並び替えて元の単語を当てよう'
+    };
+    const modeMap = {
+        keyboard: '専用パッドでひらがな入力',
+        choice: '4つの選択肢からタップ'
+    };
+
+    document.getElementById('desc-difficulty').textContent = diffMap[state.difficulty];
+    document.getElementById('desc-speed').textContent = speedMap[state.speed];
+    document.getElementById('desc-order').textContent = orderMap[state.order];
+    document.getElementById('desc-mode').textContent = modeMap[state.mode];
+}
+
+/**
+ * ============================================================================
+ * 5. ゲーム進行（抽選・シャッフル・カウントダウン・フラッシュ）
+ * ============================================================================
+ */
+function shuffleDifferentOrder(word) {
+    const original = Array.from(word);
+    if (new Set(original).size <= 1) return original;
+
+    let arr = [...original];
+    let guard = 0;
+    do {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        guard++;
+    } while (arr.join('') === word && guard < 30);
+
+    if (arr.join('') === word) {
+        arr.push(arr.shift());
+    }
+    return arr;
+}
+
+function selectNextWord() {
+    const lengths = DIFFICULTY_LENGTHS[state.difficulty];
+    const len = lengths[Math.floor(Math.random() * lengths.length)];
+    const pool = WORDS[len];
+
+    let chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && chosen === state.lastWord) {
+        const others = pool.filter(w => w !== state.lastWord);
+        chosen = others[Math.floor(Math.random() * others.length)];
+    }
+
+    state.lastWord = chosen;
+    state.word = chosen;
+    state.length = len;
+    state.displayedChars = state.order === 'scramble'
+        ? shuffleDifferentOrder(chosen)
+        : Array.from(chosen);
+}
+
+function startGame() {
+    sound.init();
+    clearTimers();
+    selectNextWord();
+
+    showScreen('screen-play');
+
+    // 進行度ドット生成
+    const dotsEl = document.getElementById('play-dots');
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < state.length; i++) {
+        const dot = document.createElement('div');
+        dot.id = `play-dot-${i}`;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-200 transition-all duration-150';
+        dotsEl.appendChild(dot);
+    }
+
+    const statusPill = document.getElementById('play-status-pill');
+    const scramblePill = document.getElementById('play-scramble-pill');
+    const flashChar = document.getElementById('flash-char');
+    const playHint = document.getElementById('play-hint');
+
+    scramblePill.classList.toggle('hidden', state.order !== 'scramble');
+    statusPill.textContent = 'じゅんびしてね';
+    statusPill.className = 'px-3.5 py-1 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs';
+    playHint.textContent = state.order === 'scramble'
+        ? 'バラバラに出る文字を頭の中で並び替えよう！'
+        : 'カウントダウンのあとに文字が光るよ';
+
+    // 3・2・1 カウントダウン
+    const steps = [
+        { label: '3', delay: 0, last: false },
+        { label: '2', delay: 620, last: false },
+        { label: '1', delay: 1240, last: true }
+    ];
+
+    steps.forEach(s => {
+        const tid = setTimeout(() => {
+            sound.playCountdown(s.last);
+            flashChar.textContent = s.label;
+            flashChar.className = 'text-[110px] font-black text-sky-400 leading-none z-10 select-none animate-pop-in';
+        }, s.delay);
+        state.timers.push(tid);
+    });
+
+    // フラッシュ開始
+    const startTid = setTimeout(() => {
+        statusPill.textContent = `${state.length}文字の単語`;
+        statusPill.className = 'px-3.5 py-1 rounded-full bg-sky-600 text-white font-extrabold text-xs';
+        playHint.textContent = 'まばたき注意！';
+        playFlashSequence();
+    }, 1900);
+    state.timers.push(startTid);
+}
+
+function playFlashSequence() {
+    const chars = state.displayedChars;
+    const flashChar = document.getElementById('flash-char');
+    const flashBox = document.getElementById('flash-box');
+
+    const showMs = state.speed;
+    // 同じ文字が連続しても切替が分かるよう短いブランクフレームを挟む
+    const blankMs = Math.min(95, Math.max(45, Math.floor(showMs * 0.24)));
+    const interval = showMs + blankMs;
+
+    chars.forEach((ch, idx) => {
+        const tOn = setTimeout(() => {
+            sound.playFlash();
+            flashChar.textContent = ch;
+            flashChar.className = 'text-[132px] sm:text-[148px] font-black text-slate-900 leading-none z-10 select-none animate-flash-char';
+            flashBox.classList.add('border-sky-400', 'bg-sky-50/40');
+
+            const dot = document.getElementById(`play-dot-${idx}`);
+            if (dot) dot.className = 'w-3.5 h-3.5 rounded-full bg-sky-600 scale-110';
+        }, idx * interval);
+        state.timers.push(tOn);
+
+        const tOff = setTimeout(() => {
+            flashChar.textContent = '';
+            flashBox.classList.remove('border-sky-400', 'bg-sky-50/40');
+
+            const dot = document.getElementById(`play-dot-${idx}`);
+            if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-300';
+        }, idx * interval + showMs);
+        state.timers.push(tOff);
+    });
+
+    const tFinish = setTimeout(() => {
+        openAnswerScreen();
+    }, chars.length * interval + 220);
+    state.timers.push(tFinish);
+}
+
+/**
+ * ============================================================================
+ * 6. 回答画面・カスタム50音キーボード・4択クイズ
+ * ============================================================================
+ */
+// 濁点・半濁点・小文字変換テーブル
+const DAKUTEN_MAP = {
+    'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご',
+    'さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ',
+    'た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど',
+    'は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ',
+    'う':'ゔ',
+    // トグル戻し
+    'が':'か','ぎ':'き','ぐ':'く','げ':'け','ご':'こ',
+    'ざ':'さ','じ':'し','ず':'す','ぜ':'せ','ぞ':'そ',
+    'だ':'た','ぢ':'ち','づ':'つ','で':'て','ど':'と',
+    'ば':'は','び':'ひ','ぶ':'ふ','べ':'へ','ぼ':'ほ',
+    'ぱ':'ば','ぴ':'び','ぷ':'ぶ','ぺ':'べ','ぽ':'ぼ',
+    'ゔ':'う'
+};
+
+const HANDAKUTEN_MAP = {
+    'は':'ぱ','ひ':'ぴ','ふ':'ぷ','へ':'ぺ','ほ':'ぽ',
+    'ば':'ぱ','び':'ぴ','ぶ':'ぷ','べ':'ぺ','ぼ':'ぽ',
+    'ぱ':'は','ぴ':'ひ','ぷ':'ふ','ぺ':'へ','ぽ':'ほ'
+};
+
+const SMALL_MAP = {
+    'あ':'ぁ','い':'ぃ','う':'ぅ','え':'ぇ','お':'ぉ',
+    'つ':'っ','や':'ゃ','ゆ':'ゅ','よ':'ょ','わ':'ゎ',
+    'ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お',
+    'っ':'つ','ゃ':'や','ゅ':'ゆ','ょ':'よ','ゎ':'わ'
+};
+
+// 50音配列（右端「あ」列から左端「わ」列へ5行×10列）
+const KANA_ROWS = [
+    ['わ', 'ら', 'や', 'ま', 'は', 'な', 'た', 'さ', 'か', 'あ'],
+    ['を', 'り', '',   'み', 'ひ', 'に', 'ち', 'し', 'き', 'い'],
+    ['ん', 'る', 'ゆ', 'む', 'ふ', 'ぬ', 'つ', 'す', 'く', 'う'],
+    ['',   'れ', '',   'め', 'へ', 'ね', 'て', 'せ', 'け', 'え'],
+    ['',   'ろ', 'よ', 'も', 'ほ', 'の', 'と', 'そ', 'こ', 'お']
+];
+
+function buildKanaKeyboard() {
+    const grid = document.getElementById('kana-grid');
+    grid.innerHTML = '';
+
+    KANA_ROWS.forEach(row => {
+        row.forEach(ch => {
+            if (!ch) {
+                const empty = document.createElement('div');
+                empty.className = 'h-10 sm:h-11 rounded-xl bg-slate-100/50';
+                grid.appendChild(empty);
+                return;
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = ch;
+            btn.className = 'h-10 sm:h-11 rounded-xl bg-white hover:bg-sky-50 border border-slate-200/90 shadow-2xs font-black text-base sm:text-lg text-slate-800 flex items-center justify-center btn-press';
+            btn.onclick = () => inputChar(ch);
+            grid.appendChild(btn);
+        });
+    });
+}
+
+function openAnswerScreen() {
+    state.userInput = [];
+
+    document.getElementById('answer-scramble-tag').classList.toggle('hidden', state.order !== 'scramble');
+    document.getElementById('answer-length-tag').textContent = `全 ${state.length} 文字`;
+    document.getElementById('answer-title').textContent = state.order === 'scramble'
+        ? '並び替えると何の単語になる？'
+        : 'なんの単語だった？';
+
+    renderAnswerSlots();
+
+    const kbArea = document.getElementById('area-keyboard');
+    const choiceArea = document.getElementById('area-choices');
+
+    if (state.mode === 'choice') {
+        kbArea.classList.add('hidden');
+        choiceArea.classList.remove('hidden');
+        renderChoiceButtons();
+    } else {
+        choiceArea.classList.add('hidden');
+        kbArea.classList.remove('hidden');
+    }
+
+    showScreen('screen-answer');
+}
+
+function renderAnswerSlots() {
+    const container = document.getElementById('answer-slots');
+    container.innerHTML = '';
+
+    const isLong = state.length >= 7;
+    const sizeCls = isLong
+        ? 'w-9 h-11 text-xl rounded-xl'
+        : 'w-11 h-13 sm:w-12 sm:h-14 text-2xl rounded-2xl';
+
+    for (let i = 0; i < state.length; i++) {
+        const slot = document.createElement('div');
+        const ch = state.userInput[i] || '';
+        const isFocus = i === state.userInput.length;
+
+        let styleCls = `${sizeCls} flex items-center justify-center font-black transition-all `;
+        if (ch) {
+            styleCls += 'bg-white border-2 border-sky-500 text-slate-900 shadow-xs animate-pop-in';
+        } else if (isFocus) {
+            styleCls += 'bg-sky-50 border-2 border-dashed border-sky-400 text-sky-300';
+        } else {
+            styleCls += 'bg-slate-100 border-2 border-slate-200 text-slate-300';
+        }
+
+        slot.className = styleCls;
+        slot.textContent = ch;
+        container.appendChild(slot);
+    }
+
+    document.getElementById('btn-submit').disabled = state.userInput.length !== state.length;
+}
+
+function inputChar(ch) {
+    if (state.userInput.length >= state.length) return;
+    sound.playTap();
+    state.userInput.push(ch);
+    renderAnswerSlots();
+}
+
+function transformLastChar(type) {
+    if (state.userInput.length === 0) return;
+    const idx = state.userInput.length - 1;
+    const current = state.userInput[idx];
+    let converted = null;
+
+    if (type === 'dakuten') converted = DAKUTEN_MAP[current];
+    if (type === 'handakuten') converted = HANDAKUTEN_MAP[current];
+    if (type === 'small') converted = SMALL_MAP[current];
+
+    if (converted) {
+        sound.playTap();
+        state.userInput[idx] = converted;
+        renderAnswerSlots();
+    }
+}
+
+function deleteLastChar() {
+    if (state.userInput.length === 0) return;
+    sound.playTap();
+    state.userInput.pop();
+    renderAnswerSlots();
+}
+
+function clearAllChars() {
+    if (state.userInput.length === 0) return;
+    sound.playTap();
+    state.userInput = [];
+    renderAnswerSlots();
+}
+
+function submitKeyboardAnswer() {
+    if (state.userInput.length !== state.length) return;
+    evaluateResult(state.userInput.join(''));
+}
+
+function renderChoiceButtons() {
+    const container = document.getElementById('area-choices');
+    container.innerHTML = '';
+
+    const pool = WORDS[state.length].filter(w => w !== state.word);
+    // ダミー3問を抽出
+    const distractors = [];
+    const copyPool = [...pool];
+    while (distractors.length < 3 && copyPool.length > 0) {
+        const r = Math.floor(Math.random() * copyPool.length);
+        distractors.push(copyPool.splice(r, 1)[0]);
+    }
+
+    const options = [state.word, ...distractors];
+    for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    options.forEach((optWord, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const textSize = optWord.length >= 7 ? 'text-lg sm:text-xl tracking-wider' : 'text-xl sm:text-2xl tracking-widest';
+        btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 shadow-2xs flex items-center justify-between btn-press';
+        btn.innerHTML = `
+            <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="${textSize} font-black text-slate-800">${optWord}</span>
+            <span class="w-7 shrink-0"></span>
+        `;
+        btn.onclick = () => {
+            state.userInput = Array.from(optWord);
+            renderAnswerSlots();
+            evaluateResult(optWord);
+        };
+        container.appendChild(btn);
+    });
+}
+
+/**
+ * ============================================================================
+ * 7. 判定・結果画面表示
+ * ============================================================================
+ */
+function evaluateResult(userWord) {
+    const isCorrect = userWord === state.word;
+
+    const iconEl = document.getElementById('result-badge-icon');
+    const headingEl = document.getElementById('result-heading');
+    const subtextEl = document.getElementById('result-subtext');
+    const wrongBox = document.getElementById('result-wrong-box');
+
+    if (isCorrect) {
+        sound.playCorrect();
+        state.totalCorrect += 1;
+        state.currentStreak += 1;
+        if (state.currentStreak > state.bestStreak) {
+            state.bestStreak = state.currentStreak;
+        }
+
+        iconEl.textContent = '🎉';
+        iconEl.className = 'w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-3xl mb-2 shadow-sm animate-pop-in';
+        headingEl.textContent = 'せいかい！';
+        headingEl.className = 'text-2xl font-black text-emerald-600';
+        subtextEl.textContent = state.currentStreak >= 3
+            ? `${state.currentStreak}問れんぞく正解中！その調子！`
+            : 'すごい！ばっちり読み取れたね！';
+        wrongBox.classList.add('hidden');
+    } else {
+        sound.playWrong();
+        state.currentStreak = 0;
+
+        iconEl.textContent = '💦';
+        iconEl.className = 'w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center text-3xl mb-2 shadow-sm animate-pop-in';
+        headingEl.textContent = 'おしい！';
+        headingEl.className = 'text-2xl font-black text-rose-600';
+        subtextEl.textContent = 'つぎはきっと当てられるよ！';
+        wrongBox.classList.remove('hidden');
+        document.getElementById('result-user-text').textContent = userWord;
+    }
+
+    // 記録保存
+    localStorage.setItem('fh_total_correct', String(state.totalCorrect));
+    localStorage.setItem('fh_current_streak', String(state.currentStreak));
+    localStorage.setItem('fh_best_streak', String(state.bestStreak));
+
+    // バラバラ出題だった場合の出題順振り返り表示
+    const scrambleBox = document.getElementById('result-scramble-box');
+    if (state.order === 'scramble') {
+        scrambleBox.classList.remove('hidden');
+        document.getElementById('result-scramble-seq').textContent = `出題順: ${state.displayedChars.join(' → ')}`;
+    } else {
+        scrambleBox.classList.add('hidden');
+    }
+
+    // 正解の単語カード（1文字ずつ）
+    const cardsEl = document.getElementById('result-correct-cards');
+    cardsEl.innerHTML = '';
+    const isLong = state.word.length >= 7;
+    Array.from(state.word).forEach(ch => {
+        const card = document.createElement('div');
+        card.className = `${isLong ? 'w-9 h-11 text-lg rounded-xl' : 'w-11 h-13 text-2xl rounded-2xl'} bg-sky-50 border-2 border-sky-200 flex items-center justify-center font-black text-slate-900`;
+        card.textContent = ch;
+        cardsEl.appendChild(card);
+    });
+
+    updateStatsUI();
+    showScreen('screen-result');
+}
+
+/**
+ * ============================================================================
+ * 8. アプリ起動処理
+ * ============================================================================
+ */
+window.addEventListener('DOMContentLoaded', () => {
+    updateMuteUI();
+    updateStatsUI();
+    initSettings();
+    buildKanaKeyboard();
+});
+</script>
+</body>
+</html>
+```
