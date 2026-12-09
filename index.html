@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#4f46e5" />
@@ -16,7 +16,6 @@
       --accent: #0ea5e9;
       --success: #16a34a;
       --danger: #dc2626;
-      --warning: #d97706;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -30,12 +29,18 @@
       user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
+    }
+
+    body {
       display: flex;
       justify-content: center;
     }
@@ -43,56 +48,62 @@
     .app {
       width: 100%;
       max-width: 480px;
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 20px;
-      gap: 12px;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      gap: 8px;
+      overflow: hidden;
     }
 
     header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--card);
-      padding: 10px 14px;
-      border-radius: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      padding: 8px 12px;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       color: var(--primary);
+      white-space: nowrap;
     }
 
     .brand-badge {
       background: #eef2ff;
       color: var(--primary);
-      font-size: 0.72rem;
-      padding: 2px 8px;
+      font-size: 0.68rem;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
     }
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       border: 1px solid var(--border);
       background: var(--key-bg);
       color: var(--text);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.85rem;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .icon-btn:active {
@@ -101,27 +112,36 @@
 
     .card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      width: 100%;
     }
 
     .screen {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       flex: 1;
+      min-height: 0;
+      overflow-y: auto;
     }
 
     .screen.active {
       display: flex;
     }
 
+    /* プレイ画面はスクロールなしで1画面に収める */
+    #playScreen.active {
+      overflow: hidden;
+      justify-content: space-between;
+    }
+
     .section-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: var(--muted);
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -130,7 +150,7 @@
     .pill-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
     .pill-group.two-col {
@@ -141,18 +161,18 @@
       border: 2px solid var(--border);
       background: var(--key-bg);
       color: var(--text);
-      border-radius: 14px;
-      padding: 10px 6px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .pill-btn small {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 600;
       color: var(--muted);
       margin-top: 2px;
@@ -170,15 +190,16 @@
 
     .primary-btn {
       width: 100%;
+      flex-shrink: 0;
       border: none;
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      padding: 15px;
-      border-radius: 16px;
+      padding: 13px;
+      border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
     }
 
     .primary-btn:active {
@@ -187,40 +208,60 @@
 
     .secondary-btn {
       width: 100%;
+      flex-shrink: 0;
       border: 2px solid var(--border);
       background: #fff;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      padding: 12px;
-      border-radius: 14px;
+      padding: 10px;
+      border-radius: 12px;
       cursor: pointer;
     }
 
+    /* フラッシュ表示ステージ */
     .stage {
-      min-height: 230px;
+      flex: 1;
+      min-height: 120px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      border-radius: 18px;
+      border-radius: 16px;
       background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%);
       border: 2px solid #e0e7ff;
-      padding: 16px;
+      padding: 28px 10px 10px;
       text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    /* 回答中はステージをコンパクトにしてキーボード領域を確保 */
+    .stage.compact {
+      flex: 0 0 auto;
+      min-height: 82px;
+      padding: 24px 10px 8px;
+    }
+
+    .stage.compact .flash-char {
+      font-size: 2.2rem;
+      min-height: 2.5rem;
+    }
+
+    .stage.compact .progress-dots {
+      margin-top: 4px;
     }
 
     .stage-meta {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+      top: 7px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
+      gap: 4px;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--muted);
     }
@@ -228,47 +269,49 @@
     .badge-shuffle {
       background: #fef3c7;
       color: #92400e;
-      padding: 2px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.66rem;
+      white-space: nowrap;
     }
 
     .badge-genre {
       background: #e0f2fe;
       color: #0369a1;
-      padding: 2px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.66rem;
+      white-space: nowrap;
     }
 
     .flash-char {
-      font-size: 5.4rem;
+      font-size: clamp(3.6rem, 15vw, 5.2rem);
       font-weight: 900;
-      line-height: 1.1;
+      line-height: 1.05;
       color: var(--primary-dark);
-      min-height: 6.2rem;
+      min-height: 4.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .countdown-num {
-      font-size: 4rem;
+      font-size: clamp(3.2rem, 13vw, 4.4rem);
       font-weight: 900;
       color: var(--primary);
     }
 
     .progress-dots {
       display: flex;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 5px;
+      margin-top: 8px;
       flex-wrap: wrap;
       justify-content: center;
     }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #cbd5e1;
     }
@@ -282,23 +325,30 @@
       transform: scale(1.25);
     }
 
+    /* 回答エリア */
+    #answerArea {
+      flex-shrink: 0;
+      padding: 10px;
+    }
+
     .answer-box {
-      min-height: 54px;
+      min-height: 44px;
       border: 2px solid var(--primary);
       background: #fff;
-      border-radius: 14px;
-      padding: 8px 12px;
+      border-radius: 12px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.6rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       color: var(--text);
+      overflow: hidden;
     }
 
     .answer-placeholder {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       color: #94a3b8;
       letter-spacing: 0;
       font-weight: 600;
@@ -307,24 +357,29 @@
     .kana-panel {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      margin-top: 8px;
+      width: 100%;
     }
 
     .mod-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 4px;
+      width: 100%;
     }
 
     .mod-btn {
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text);
-      border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 0.82rem;
+      border-radius: 9px;
+      padding: 7px 2px;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     .mod-btn:active {
@@ -343,24 +398,23 @@
       border-color: #fecaca;
     }
 
-    .kana-grid-wrap {
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
+    /* 画面幅100%に10列がぴったり収まるグリッド */
     .kana-grid {
       display: grid;
-      grid-template-columns: repeat(10, minmax(30px, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 3px;
+      width: 100%;
     }
 
     .kana-key {
       border: 1px solid var(--border);
       background: var(--key-bg);
       color: var(--text);
-      border-radius: 8px;
-      height: 38px;
-      font-size: 0.95rem;
+      border-radius: 7px;
+      height: clamp(34px, 5.2dvh, 42px);
+      width: 100%;
+      min-width: 0;
+      font-size: clamp(0.85rem, 3.8vw, 1rem);
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -383,18 +437,20 @@
     .choices-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .choice-btn {
       border: 2px solid var(--border);
       background: #fff;
       color: var(--text);
-      border-radius: 14px;
-      padding: 14px 10px;
-      font-size: 1.05rem;
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
+      word-break: keep-all;
     }
 
     .choice-btn:active {
@@ -404,10 +460,10 @@
 
     .result-banner {
       text-align: center;
-      padding: 12px;
-      border-radius: 14px;
+      padding: 10px;
+      border-radius: 12px;
       font-weight: 800;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
     }
 
     .result-banner.ok {
@@ -423,17 +479,18 @@
     .detail-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.92rem;
+      gap: 6px;
+      font-size: 0.88rem;
+      margin-top: 10px;
     }
 
     .detail-row {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       background: #f8fafc;
-      border-radius: 10px;
+      border-radius: 9px;
     }
 
     .detail-label {
@@ -452,9 +509,9 @@
       display: flex;
       justify-content: space-around;
       background: #f8fafc;
-      border-radius: 12px;
-      padding: 8px;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 0.8rem;
       font-weight: 700;
     }
   </style>
@@ -464,7 +521,7 @@
     <header>
       <div class="brand">
         <span>フラッシュひらがな</span>
-        <span class="brand-badge" id="wordCountBadge">460語+</span>
+        <span class="brand-badge" id="wordCountBadge">460語</span>
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="soundToggleBtn" type="button">🔊 音ON</button>
@@ -522,7 +579,7 @@
       <div class="card stage" id="stage">
         <div class="stage-meta">
           <span class="badge-genre" id="genreBadge">🏷️ たべもの</span>
-          <span class="badge-shuffle" id="shuffleBadge" style="display:none;">🔀 バラバラ出題</span>
+          <span class="badge-shuffle" id="shuffleBadge" style="display:none;">🔀 バラバラ</span>
           <span id="statusText">じゅんび中</span>
         </div>
         <div class="countdown-num" id="countdownDisplay">3</div>
@@ -539,20 +596,18 @@
           <span class="answer-placeholder">表示された文字をならべよう</span>
         </div>
 
-        <div class="kana-panel" id="kanaPanel" style="margin-top:10px;">
+        <div class="kana-panel" id="kanaPanel">
           <div class="mod-row">
             <button class="mod-btn" id="dakutenBtn" type="button">゛濁点</button>
             <button class="mod-btn" id="handakutenBtn" type="button">゜半濁</button>
             <button class="mod-btn" id="smallBtn" type="button">小文字</button>
-            <button class="mod-btn clear" id="backspaceBtn" type="button">1文字消す</button>
+            <button class="mod-btn clear" id="backspaceBtn" type="button">1字消す</button>
             <button class="mod-btn submit" id="submitKanaBtn" type="button">決定</button>
           </div>
-          <div class="kana-grid-wrap">
-            <div class="kana-grid" id="kanaGrid"></div>
-          </div>
+          <div class="kana-grid" id="kanaGrid"></div>
         </div>
 
-        <div class="choices-grid" id="choicesGrid" style="display:none; margin-top:10px;"></div>
+        <div class="choices-grid" id="choicesGrid" style="display:none;"></div>
       </div>
     </section>
 
@@ -560,7 +615,7 @@
     <section class="screen" id="resultScreen">
       <div class="card">
         <div class="result-banner" id="resultBanner">せいかい！</div>
-        <div class="detail-list" style="margin-top:12px;">
+        <div class="detail-list">
           <div class="detail-row">
             <span class="detail-label">せいかいの単語</span>
             <span class="detail-val" id="resWord">りんご</span>
@@ -587,7 +642,7 @@
   <script>
     // 検品済みひらがな単語データ（3〜8文字、ひらがな＋長音「ー」のみ）
     const RAW_WORDS = [
-      // 3文字（たべもの・どうぶつ・のりもの・しぜん・せいかつ）
+      // 3文字
       ["りんご", "たべもの"], ["みかん", "たべもの"], ["ばなな", "たべもの"], ["いちご", "たべもの"],
       ["めろん", "たべもの"], ["すいか", "たべもの"], ["ぶどう", "たべもの"], ["もも", "たべもの"],
       ["なし", "たべもの"], ["くり", "たべもの"], ["かき", "たべもの"], ["うめ", "たべもの"],
@@ -604,17 +659,17 @@
       ["いるか", "どうぶつ"], ["あざらし", "どうぶつ"], ["はと", "どうぶつ"], ["かも", "どうぶつ"],
       ["わし", "どうぶつ"], ["たか", "どうぶつ"], ["ふくろう", "どうぶつ"], ["つばめ", "どうぶつ"],
       ["すずめ", "どうぶつ"], ["からす", "どうぶつ"], ["あり", "どうぶつ"], ["はち", "どうぶつ"],
-      ["せみ", "どうぶつ"], ["かに", "どうぶつ"], ["くるま", "のりもの"], ["ばす", "のりもの"],
-      ["ふね", "のりもの"], ["そり", "のりもの"], ["やま", "しぜん"], ["かわ", "しぜん"],
-      ["うみ", "しぜん"], ["そら", "しぜん"], ["ほし", "しぜん"], ["つき", "しぜん"],
-      ["くも", "しぜん"], ["あめ", "しぜん"], ["ゆき", "しぜん"], ["かぜ", "しぜん"],
-      ["ひかり", "しぜん"], ["はな", "しぜん"], ["き", "しぜん"], ["もり", "しぜん"],
-      ["しま", "しぜん"], ["いし", "しぜん"], ["すな", "しぜん"], ["ほのお", "しぜん"],
-      ["つくえ", "せいかつ"], ["いす", "せいかつ"], ["ほん", "せいかつ"], ["かみ", "せいかつ"],
-      ["かばん", "せいかつ"], ["くつ", "せいかつ"], ["ぼうし", "せいかつ"], ["とけい", "せいかつ"],
-      ["かぎ", "せいかつ"], ["かさ", "せいかつ"], ["めがね", "せいかつ"], ["まくら", "せいかつ"],
-      ["ふとん", "せいかつ"], ["てがみ", "せいかつ"], ["えほん", "せいかつ"], ["まり", "せいかつ"],
-      ["こま", "せいかつ"], ["ゆびわ", "せいかつ"], ["おと", "せいかつ"], ["うた", "せいかつ"],
+      ["せみ", "どうぶつ"], ["くるま", "のりもの"], ["ばす", "のりもの"], ["ふね", "のりもの"],
+      ["そり", "のりもの"], ["やま", "しぜん"], ["かわ", "しぜん"], ["うみ", "しぜん"],
+      ["そら", "しぜん"], ["ほし", "しぜん"], ["つき", "しぜん"], ["くも", "しぜん"],
+      ["あめ", "しぜん"], ["ゆき", "しぜん"], ["かぜ", "しぜん"], ["ひかり", "しぜん"],
+      ["はな", "しぜん"], ["き", "しぜん"], ["もり", "しぜん"], ["しま", "しぜん"],
+      ["いし", "しぜん"], ["すな", "しぜん"], ["ほのお", "しぜん"], ["つくえ", "せいかつ"],
+      ["いす", "せいかつ"], ["ほん", "せいかつ"], ["かみ", "せいかつ"], ["かばん", "せいかつ"],
+      ["くつ", "せいかつ"], ["ぼうし", "せいかつ"], ["とけい", "せいかつ"], ["かぎ", "せいかつ"],
+      ["かさ", "せいかつ"], ["めがね", "せいかつ"], ["まくら", "せいかつ"], ["ふとん", "せいかつ"],
+      ["てがみ", "せいかつ"], ["えほん", "せいかつ"], ["まり", "せいかつ"], ["こま", "せいかつ"],
+      ["ゆびわ", "せいかつ"], ["おと", "せいかつ"], ["うた", "せいかつ"],
 
       // 4文字
       ["たこやき", "たべもの"], ["おにぎり", "たべもの"], ["やきいも", "たべもの"], ["くりーむ", "たべもの"],
@@ -626,15 +681,14 @@
       ["ぺんぎん", "どうぶつ"], ["きりん", "どうぶつ"], ["ぞうさん", "どうぶつ"], ["ごりら", "どうぶつ"],
       ["らっこ", "どうぶつ"], ["もぐら", "どうぶつ"], ["ひよこ", "どうぶつ"], ["にわとり", "どうぶつ"],
       ["あひる", "どうぶつ"], ["きつつき", "どうぶつ"], ["ちょうちょ", "どうぶつ"], ["とんぼ", "どうぶつ"],
-      ["ほたる", "どうぶつ"], ["てんとうむ", "どうぶつ"], ["だんごむし", "どうぶつ"], ["めだか", "どうぶつ"],
-      ["こい", "どうぶつ"], ["さめ", "どうぶつ"], ["たこつぼ", "せいかつ"], ["でんしゃ", "のりもの"],
-      ["ひこうき", "のりもの"], ["じてんしゃ", "のりもの"], ["ろけっと", "のりもの"], ["とらっく", "のりもの"],
-      ["たーくしー", "のりもの"], ["へりこぷ", "のりもの"], ["ふぇりー", "のりもの"], ["こうえん", "ばしょ"],
-      ["がっこう", "ばしょ"], ["びょういん", "ばしょ"], ["としょかん", "ばしょ"], ["えきまえ", "ばしょ"],
-      ["みせばん", "ばしょ"], ["にじいろ", "しぜん"], ["たいよう", "しぜん"], ["あさがお", "しぜん"],
-      ["ひまわり", "しぜん"], ["たんぽぽ", "しぜん"], ["さくら", "しぜん"], ["もみじ", "しぜん"],
-      ["まつたけ", "しぜん"], ["えんぴつ", "せいかつ"], ["けしごむ", "せいかつ"], ["じょうぎ", "せいかつ"],
-      ["はさみ", "せいかつ"], ["のり", "せいかつ"], ["ちず", "せいかつ"], ["すいとう", "せいかつ"],
+      ["ほたる", "どうぶつ"], ["だんごむし", "どうぶつ"], ["めだか", "どうぶつ"], ["こい", "どうぶつ"],
+      ["さめ", "どうぶつ"], ["たこつぼ", "せいかつ"], ["でんしゃ", "のりもの"], ["ひこうき", "のりもの"],
+      ["じてんしゃ", "のりもの"], ["ろけっと", "のりもの"], ["とらっく", "のりもの"], ["たくしー", "のりもの"],
+      ["ふぇりー", "のりもの"], ["こうえん", "ばしょ"], ["がっこう", "ばしょ"], ["びょういん", "ばしょ"],
+      ["としょかん", "ばしょ"], ["えきまえ", "ばしょ"], ["みせばん", "ばしょ"], ["にじいろ", "しぜん"],
+      ["たいよう", "しぜん"], ["あさがお", "しぜん"], ["ひまわり", "しぜん"], ["たんぽぽ", "しぜん"],
+      ["さくら", "しぜん"], ["もみじ", "しぜん"], ["まつたけ", "しぜん"], ["えんぴつ", "せいかつ"],
+      ["けしごむ", "せいかつ"], ["じょうぎ", "せいかつ"], ["はさみ", "せいかつ"], ["すいとう", "せいかつ"],
       ["はんかち", "せいかつ"], ["たおる", "せいかつ"], ["せっけん", "せいかつ"], ["はぶらし", "せいかつ"],
       ["しゃぼん", "せいかつ"], ["おふろ", "せいかつ"], ["ごはん", "せいかつ"], ["おやつ", "せいかつ"],
       ["あさごはん", "せいかつ"], ["ひるごはん", "せいかつ"], ["ばんごはん", "せいかつ"], ["おてつだい", "せいかつ"],
@@ -647,22 +701,21 @@
       ["えびふらい", "たべもの"], ["とんかつ", "たべもの"], ["からあげ", "たべもの"], ["だいこん", "たべもの"],
       ["はくさい", "たべもの"], ["ほうれんそう", "たべもの"], ["さつまいも", "たべもの"], ["じゃがいも", "たべもの"],
       ["ぶどうぱん", "たべもの"], ["ちょこれーと", "たべもの"], ["ましまろ", "たべもの"], ["どーなつ", "たべもの"],
-      ["ぱふぇ", "たべもの"], ["ぜりー", "たべもの"], ["らいおん", "どうぶつ"], ["とらさん", "どうぶつ"],
-      ["ぱんだ", "どうぶつ"], ["こあら", "どうぶつ"], ["かんがるー", "どうぶつ"], ["かばさん", "どうぶつ"],
-      ["さい", "どうぶつ"], ["らくだ", "どうぶつ"], ["いるかさん", "どうぶつ"], ["かめれおん", "どうぶつ"],
-      ["じんべえざめ", "どうぶつ"], ["くらげ", "どうぶつ"], ["ひとで", "どうぶつ"], ["かにさん", "どうぶつ"],
-      ["かぶとむし", "どうぶつ"], ["くわがた", "どうぶつ"], ["ばった", "どうぶつ"], ["こおろぎ", "どうぶつ"],
-      ["しんかんせん", "のりもの"], ["しょうぼうしゃ", "のりもの"], ["きゅうきゅうしゃ", "のりもの"], ["ぱとかー", "のりもの"],
-      ["ちかてつ", "のりもの"], ["ものれーる", "のりもの"], ["ろーぷうぇい", "のりもの"], ["すいぞくかん", "ばしょ"],
-      ["どうぶつえん", "ばしょ"], ["ゆうえんち", "ばしょ"], ["はくぶつかん", "ばしょ"], ["こうみんかん", "ばしょ"],
-      ["ゆうびんきょく", "ばしょ"], ["けいさつしょ", "ばしょ"], ["かみなりの音", "しぜん"], ["あまぐも", "しぜん"],
+      ["らいおん", "どうぶつ"], ["とらさん", "どうぶつ"], ["ぱんだ", "どうぶつ"], ["こあら", "どうぶつ"],
+      ["かんがるー", "どうぶつ"], ["かばさん", "どうぶつ"], ["らくだ", "どうぶつ"], ["いるかさん", "どうぶつ"],
+      ["かめれおん", "どうぶつ"], ["じんべえざめ", "どうぶつ"], ["くらげ", "どうぶつ"], ["ひとで", "どうぶつ"],
+      ["かにさん", "どうぶつ"], ["かぶとむし", "どうぶつ"], ["くわがた", "どうぶつ"], ["ばった", "どうぶつ"],
+      ["こおろぎ", "どうぶつ"], ["しんかんせん", "のりもの"], ["しょうぼうしゃ", "のりもの"], ["きゅうきゅうしゃ", "のりもの"],
+      ["ぱとかー", "のりもの"], ["ちかてつ", "のりもの"], ["ものれーる", "のりもの"], ["ろーぷうぇい", "のりもの"],
+      ["すいぞくかん", "ばしょ"], ["どうぶつえん", "ばしょ"], ["ゆうえんち", "ばしょ"], ["はくぶつかん", "ばしょ"],
+      ["こうみんかん", "ばしょ"], ["ゆうびんきょく", "ばしょ"], ["けいさつしょ", "ばしょ"], ["あまぐも", "しぜん"],
       ["あしがらやま", "しぜん"], ["ふじさん", "しぜん"], ["せみしぐれ", "しぜん"], ["つくつくぼうし", "しぜん"],
       ["らんどせる", "せいかつ"], ["ふでばこ", "せいかつ"], ["うわばき", "せいかつ"], ["たいそうふく", "せいかつ"],
       ["せんたくき", "せいかつ"], ["れいぞうこ", "せいかつ"], ["でんしれんじ", "せいかつ"], ["そうじき", "せいかつ"],
       ["めざましとけい", "せいかつ"], ["かおあらい", "せいかつ"], ["はみがき", "せいかつ"], ["おやすみなさい", "せいかつ"],
-      ["おはようござい", "せいかつ"], ["ありがとう", "せいかつ"], ["ごめんなさい", "せいかつ"], ["いただきます", "せいかつ"],
-      ["ごちそうさま", "せいかつ"], ["なつやすみ", "きせつ"], ["ふゆやすみ", "きせつ"], ["はるやすみ", "きせつ"],
-      ["たんじょうび", "せいかつ"], ["おたんじょうび", "せいかつ"], ["はなびたいかい", "きせつ"], ["えんそく", "せいかつ"],
+      ["ありがとう", "せいかつ"], ["ごめんなさい", "せいかつ"], ["いただきます", "せいかつ"], ["ごちそうさま", "せいかつ"],
+      ["なつやすみ", "きせつ"], ["ふゆやすみ", "きせつ"], ["はるやすみ", "きせつ"], ["たんじょうび", "せいかつ"],
+      ["おたんじょうび", "せいかつ"], ["はなびたいかい", "きせつ"], ["えんそく", "せいかつ"],
 
       // 6文字
       ["ちーずけーき", "たべもの"], ["しょーとけーき", "たべもの"], ["あっぷるぱい", "たべもの"], ["めろんそーだ", "たべもの"],
@@ -671,26 +724,25 @@
       ["たぬきそば", "たべもの"], ["かつのどんぶり", "たべもの"], ["ぎゅうどん", "たべもの"], ["おやこどん", "たべもの"],
       ["てりやきばーがー", "たべもの"], ["ちーずばーがー", "たべもの"], ["えびぴらふ", "たべもの"], ["ちきんらいす", "たべもの"],
       ["れっさーぱんだ", "どうぶつ"], ["じゃいあんとぱんだ", "どうぶつ"], ["ほっきょくぐま", "どうぶつ"], ["しろくま", "どうぶつ"],
-      ["みーあきゃっと", "どうぶつ"], ["かわうそ", "どうぶつ"], ["あるぱか", "どうぶつ"], ["らま", "どうぶつ"],
-      ["くじゃく", "どうぶつ"], ["だちょう", "どうぶつ"], ["ふらみんご", "どうぶつ"], ["ぺりかん", "どうぶつ"],
-      ["かぶとむしのめす", "どうぶつ"], ["くわがたむし", "どうぶつ"], ["おにやんま", "どうぶつ"], ["みのむし", "どうぶつ"],
-      ["かたつむり", "どうぶつ"], ["やもり", "どうぶつ"], ["いもり", "どうぶつ"], ["さんしょううお", "どうぶつ"],
-      ["じょうききかんしゃ", "のりもの"], ["でんしゃごっこ", "のりもの"], ["こうそくばす", "のりもの"], ["ろせんばす", "のりもの"],
-      ["しょうがいぶつ", "せいかつ"], ["しょうがっこう", "ばしょ"], ["ちゅうがっこう", "ばしょ"], ["ようちえん", "ばしょ"],
-      ["ほいくえん", "ばしょ"], ["びじゅつかん", "ばしょ"], ["ぷーる", "ばしょ"], ["たいいくかん", "ばしょ"],
-      ["こうてい", "ばしょ"], ["きょうしつ", "ばしょ"], ["ほけんしつ", "ばしょ"], ["おんがくしつ", "ばしょ"],
-      ["ずこうしつ", "ばしょ"], ["りかしつ", "ばしょ"], ["じどうしゃこうじょう", "のりもの"], ["つうがくろ", "せいかつ"],
+      ["みーあきゃっと", "どうぶつ"], ["かわうそ", "どうぶつ"], ["あるぱか", "どうぶつ"], ["くじゃく", "どうぶつ"],
+      ["だちょう", "どうぶつ"], ["ふらみんご", "どうぶつ"], ["ぺりかん", "どうぶつ"], ["かぶとむしのめす", "どうぶつ"],
+      ["くわがたむし", "どうぶつ"], ["おにやんま", "どうぶつ"], ["みのむし", "どうぶつ"], ["かたつむり", "どうぶつ"],
+      ["やもり", "どうぶつ"], ["いもり", "どうぶつ"], ["さんしょううお", "どうぶつ"], ["じょうききかんしゃ", "のりもの"],
+      ["でんしゃごっこ", "のりもの"], ["こうそくばす", "のりもの"], ["ろせんばす", "のりもの"], ["しょうがっこう", "ばしょ"],
+      ["ちゅうがっこう", "ばしょ"], ["ようちえん", "ばしょ"], ["ほいくえん", "ばしょ"], ["びじゅつかん", "ばしょ"],
+      ["たいいくかん", "ばしょ"], ["こうてい", "ばしょ"], ["きょうしつ", "ばしょ"], ["ほけんしつ", "ばしょ"],
+      ["おんがくしつ", "ばしょ"], ["ずこうしつ", "ばしょ"], ["りかしつ", "ばしょ"], ["つうがくろ", "せいかつ"],
 
       // 7〜8文字
       ["いちごしょーとけーき", "たべもの"], ["ちょこれーとけーき", "たべもの"], ["ばななちょこれーと", "たべもの"], ["ふらんくふると", "たべもの"],
       ["こーひーぜりー", "たべもの"], ["ぷりんあらもーど", "たべもの"], ["ほっとけーき", "たべもの"], ["ぱんけーき", "たべもの"],
-      ["きゃらめるぽっぷこーん", "たべもの"], ["しーふーどかれー", "たべもの"], ["べじたぶるかれー", "たべもの"], ["かまぼこいた", "たべもの"],
-      ["かんがるーのおやこ", "どうぶつ"], ["ぺんぎんのあかちゃん", "どうぶつ"], ["きりんのあかちゃん", "どうぶつ"], ["ぞうさんのさんぽ", "どうぶつ"],
-      ["らっこいぬ", "どうぶつ"], ["ちーたー", "どうぶつ"], ["ひょう", "どうぶつ"], ["じゃがー", "どうぶつ"],
-      ["はくちょうのみずうみ", "しぜん"], ["あじさいのきせつ", "きせつ"], ["うぐいすのないたひ", "きせつ"], ["ゆきだるま", "きせつ"],
-      ["かまくら", "きせつ"], ["こいのぼり", "きせつ"], ["おひなさま", "きせつ"], ["しゅうがくりょこう", "せいかつ"],
-      ["えんそくのおべんとう", "せいかつ"], ["おたんじょうびかい", "せいかつ"], ["おたんじょうびけーき", "せいかつ"], ["てんきよほう", "せいかつ"],
-      ["あめふりのひ", "しぜん"], ["はれたひのさんぽ", "しぜん"], ["ゆうやけこやけ", "しぜん"], ["ほしぞらかんさつ", "しぜん"]
+      ["しーふーどかれー", "たべもの"], ["べじたぶるかれー", "たべもの"], ["かまぼこいた", "たべもの"], ["かんがるーのおやこ", "どうぶつ"],
+      ["ぺんぎんのあかちゃん", "どうぶつ"], ["きりんのあかちゃん", "どうぶつ"], ["ぞうさんのさんぽ", "どうぶつ"], ["らっこいぬ", "どうぶつ"],
+      ["ちーたー", "どうぶつ"], ["じゃがー", "どうぶつ"], ["はくちょうのみずうみ", "しぜん"], ["あじさいのきせつ", "きせつ"],
+      ["うぐいすのないたひ", "きせつ"], ["ゆきだるま", "きせつ"], ["かまくら", "きせつ"], ["こいのぼり", "きせつ"],
+      ["おひなさま", "きせつ"], ["しゅうがくりょこう", "せいかつ"], ["えんそくのおべんとう", "せいかつ"], ["おたんじょうびかい", "せいかつ"],
+      ["おたんじょうびけーき", "せいかつ"], ["てんきよほう", "せいかつ"], ["あめふりのひ", "しぜん"], ["はれたひのさんぽ", "しぜん"],
+      ["ゆうやけこやけ", "しぜん"], ["ほしぞらかんさつ", "しぜん"]
     ];
 
     const HIRAGANA_ONLY_RE = /^[ぁ-ゖー]+$/;
@@ -714,7 +766,6 @@
         else pools.hard.push(entry);
       }
 
-      // 7〜8文字が少ない場合に備えて6文字の一部もフォールバック補完
       if (pools.hard.length < 15) {
         for (const item of pools.normal) {
           if (item.len >= 6 && !pools.hard.some(h => h.word === item.word)) {
@@ -744,8 +795,8 @@
       "は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ",
       "が":"か","ぎ":"き","ぐ":"く","げ":"け","ご":"こ",
       "ざ":"さ","じ":"し","ず":"す","ぜ":"せ","ぞ":"そ",
-      "だ":"た","ぢ":"ち","づ":"つ","デ":"て","で":"て","ど":"と",
-      "ば":"は","び":"ひ","ぶ":"ふ","べ":"へ","ぼ":"ほ",
+      "だ":"た","ぢ":"ち","づ":"つ","で":"て","ど":"と",
+      "ば":"は","び":"ひ","ぶ":"ぶ","べ":"へ","ぼ":"ほ",
       "ぱ":"ば","ぴ":"び","ぷ":"ぶ","ぺ":"べ","ぽ":"ぼ"
     };
 
@@ -764,7 +815,6 @@
 
     const SPEED_MS = { slow: 900, normal: 550, fast: 300 };
 
-    // 状態管理
     const state = {
       diff: "easy",
       speed: "normal",
@@ -780,7 +830,6 @@
       timers: []
     };
 
-    // Web Audio 効果音
     let audioCtx = null;
     function playTone(freq, duration = 0.09, type = "sine", delay = 0) {
       if (!state.soundOn) return;
@@ -837,7 +886,6 @@
       document.getElementById("statStreak").textContent = state.stats.streak;
     }
 
-    // グループボタン初期化
     function setupPillGroup(groupId, key) {
       const group = document.getElementById(groupId);
       group.querySelectorAll(".pill-btn").forEach(btn => {
@@ -850,7 +898,6 @@
       });
     }
 
-    // 50音キーボード構築
     function buildKanaGrid() {
       const grid = document.getElementById("kanaGrid");
       grid.innerHTML = "";
@@ -897,7 +944,6 @@
       }
     }
 
-    // 元の配列と必ず異なる順序にシャッフル
     function shuffleDifferent(chars) {
       if (chars.length <= 1) return [...chars];
       const original = chars.join("");
@@ -909,7 +955,6 @@
         }
         if (arr.join("") !== original) return arr;
       }
-      // 万が一一致した場合は先頭と末尾を入れ替える
       [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
       return arr;
     }
@@ -934,9 +979,12 @@
       state.isShuffledRun = state.order === "shuffled";
       state.flashChars = state.isShuffledRun ? shuffleDifferent(baseChars) : baseChars;
 
+      const stageEl = document.getElementById("stage");
+      stageEl.classList.remove("compact");
+
       document.getElementById("genreBadge").textContent = `🏷️ ${state.currentItem.genre}`;
       document.getElementById("shuffleBadge").style.display = state.isShuffledRun ? "inline-block" : "none";
-      document.getElementById("statusText").textContent = "カウントダウン";
+      document.getElementById("statusText").textContent = "じゅんび中";
       document.getElementById("answerArea").style.display = "none";
 
       const cdEl = document.getElementById("countdownDisplay");
@@ -989,6 +1037,7 @@
       });
 
       schedule(() => {
+        document.getElementById("stage").classList.add("compact");
         document.getElementById("statusText").textContent = "こたえよう！";
         flashEl.textContent = "？";
         openAnswerArea();
@@ -1079,7 +1128,6 @@
       showScreen("resultScreen");
     }
 
-    // イベント登録
     setupPillGroup("diffGroup", "diff");
     setupPillGroup("speedGroup", "speed");
     setupPillGroup("orderGroup", "order");
